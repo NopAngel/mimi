@@ -1,0 +1,5 @@
+phony "check" = "python3 -m py_compile hello.py"
+
+phony "run" = "python3 hello.py"
+
+phony "clean" = "rm -rf __pycache__"

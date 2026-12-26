@@ -1,0 +1,5 @@
+rule "hello.o" ["hello.asm"] = "nasm -f elf64 $< -o $@"
+
+rule "hello" ["hello.o"] = "ld $< -o $@"
+
+phony "clean" = "rm -f hello.o hello"

@@ -35,7 +35,9 @@ impl LanguageServer for Backend {
             .await;
     }
 
-    async fn shutdown(&self) -> RpcResult<()> { Ok(()) }
+    async fn shutdown(&self) -> RpcResult<()> {
+        Ok(())
+    }
 
     async fn did_open(&self, params: DidOpenTextDocumentParams) {
         self.docs
@@ -61,7 +63,13 @@ impl LanguageServer for Backend {
         &self,
         params: DocumentSymbolParams,
     ) -> RpcResult<Option<DocumentSymbolResponse>> {
-        let content = match self.docs.lock().unwrap().get(&params.text_document.uri).cloned() {
+        let content = match self
+            .docs
+            .lock()
+            .unwrap()
+            .get(&params.text_document.uri)
+            .cloned()
+        {
             Some(c) => c,
             None => return Ok(None),
         };
@@ -89,9 +97,11 @@ impl LanguageServer for Backend {
                         uri: params.text_document.uri.clone(),
                         range: Range::default(),
                     },
-                    container_name: Some(
-                        if rule.is_pattern { "pattern rule".into() } else { "rule".into() },
-                    ),
+                    container_name: Some(if rule.is_pattern {
+                        "pattern rule".into()
+                    } else {
+                        "rule".into()
+                    }),
                 });
             }
         }

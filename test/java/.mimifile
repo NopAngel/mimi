@@ -1,0 +1,5 @@
+let javac = "javac"
+
+rule "Hello.class" ["Hello.java"] = javac ^ " " ^ "$<"
+
+phony "clean" = "rm -f Hello.class"

@@ -1,7 +1,7 @@
-use anyhow::Result;
-use std::collections::HashMap;
 use crate::executor::{resolve_all, topo_levels};
 use crate::ir::Parsed;
+use anyhow::Result;
+use std::collections::HashMap;
 
 const BOLD: &str = "\x1b[1m";
 const DIM: &str = "\x1b[2m";
@@ -18,7 +18,12 @@ fn default_cost(recipes: &[String]) -> (f32, f32) {
     (time, 0.0)
 }
 
-pub fn cmd_cost(parsed: &Parsed, targets: &[String], budget_time: Option<f32>, budget_money: Option<f32>) -> Result<()> {
+pub fn cmd_cost(
+    parsed: &Parsed,
+    targets: &[String],
+    budget_time: Option<f32>,
+    budget_money: Option<f32>,
+) -> Result<()> {
     let resolved = resolve_all(parsed, targets)?;
     let levels = topo_levels(&resolved)?;
 
@@ -39,7 +44,10 @@ pub fn cmd_cost(parsed: &Parsed, targets: &[String], budget_time: Option<f32>, b
         for t in level {
             let r = resolved.get(t).unwrap();
             let own = costs.get(t).map(|(x, _)| *x).unwrap_or(0.0);
-            let dep_max = r.prereqs.iter().chain(r.order_only.iter())
+            let dep_max = r
+                .prereqs
+                .iter()
+                .chain(r.order_only.iter())
                 .filter_map(|p| cp.get(p).copied())
                 .fold(0.0f32, f32::max);
             cp.insert(t.clone(), own + dep_max);
@@ -50,8 +58,16 @@ pub fn cmd_cost(parsed: &Parsed, targets: &[String], budget_time: Option<f32>, b
     let total_money: f32 = costs.values().map(|(_, m)| *m).sum();
     let critical_path = cp.values().copied().fold(0.0f32, f32::max);
 
-    println!("{}mimi cost{} — {} target(s)\n", BOLD, RESET, resolved.len());
-    println!("{:<24} {:>10} {:>10} {:>10}", "TARGET", "TIME", "MONEY", "CPATH");
+    println!(
+        "{}mimi cost{} — {} target(s)\n",
+        BOLD,
+        RESET,
+        resolved.len()
+    );
+    println!(
+        "{:<24} {:>10} {:>10} {:>10}",
+        "TARGET", "TIME", "MONEY", "CPATH"
+    );
     println!("{}", "-".repeat(56));
 
     for (t, (tm, mn)) in &costs {
@@ -60,7 +76,10 @@ pub fn cmd_cost(parsed: &Parsed, targets: &[String], budget_time: Option<f32>, b
     }
 
     println!("{}", "-".repeat(56));
-    println!("{:<24} {:>10.2} {:>10.2} {:>10.2}", "TOTAL", total_time, total_money, critical_path);
+    println!(
+        "{:<24} {:>10.2} {:>10.2} {:>10.2}",
+        "TOTAL", total_time, total_money, critical_path
+    );
 
     println!("\n{}Pareto front (time vs jobs):{}\n", CYAN, RESET);
     let max_jobs = num_cpus::get().max(1);
@@ -74,8 +93,11 @@ pub fn cmd_cost(parsed: &Parsed, targets: &[String], budget_time: Option<f32>, b
     for j in &jobs_list {
         let j = *j;
         let wall = critical_path.max(total_time / j as f32);
-        println!("  -j {:<3} → wall ≈ {:.2}s, money = {:.2}", j, wall, total_money);
-    } 
+        println!(
+            "  -j {:<3} → wall ≈ {:.2}s, money = {:.2}",
+            j, wall, total_money
+        );
+    }
     if let Some(bt) = budget_time {
         if total_time > bt {
             eprintln!("\n⚠ time budget exceeded: {} > {}", total_time, bt);

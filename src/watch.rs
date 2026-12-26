@@ -12,9 +12,10 @@ where
 
     let mut watcher = notify::recommended_watcher(move |res: Result<Event, _>| {
         if let Ok(ev) = res {
-            if matches!(ev.kind,
-                EventKind::Modify(_) | EventKind::Create(_) | EventKind::Remove(_))
-            {
+            if matches!(
+                ev.kind,
+                EventKind::Modify(_) | EventKind::Create(_) | EventKind::Remove(_)
+            ) {
                 let _ = tx.send(());
             }
         }
@@ -27,14 +28,16 @@ where
             watched += 1;
         }
     }
-    println!("[watch] watching {} path(s) — Ctrl-C to stop", watched);
+    println!("[watch] watching {} path(s)    ^C to stop.", watched);
 
     // Initial build
     on_change();
 
     loop {
-        if rx.recv().is_err() { break; }
-        // Debounce 250ms
+        if rx.recv().is_err() {
+            break;
+        }
+        // Debounce 250ms (??)
         loop {
             match rx.recv_timeout(Duration::from_millis(250)) {
                 Ok(_) => continue,

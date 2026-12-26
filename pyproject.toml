@@ -1,0 +1,59 @@
+# Tooling configuration for Python sources in this repository.
+#
+# mimi itself is a Rust project and is built with Cargo.  There is no
+# Python package to install at the repository root.  The [tool.*] tables
+# below configure the linters and formatters used during development of
+# the Python test project under test/python and of any helper scripts.
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+exclude = [
+    "target",
+    ".mimi",
+    "example",
+    "test/c",
+    "test/cython",
+    "test/java",
+    "test/nasm",
+    "test/objc",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+exclude = '''
+/(
+    \.git
+  | \.mimi
+  | target
+  | example
+  | test/c
+  | test/cython
+  | test/java
+  | test/nasm
+  | test/objc
+)/
+'''
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+warn_unused_ignores = true
+disallow_untyped_defs = false
+ignore_missing_imports = true
+exclude = ["target", ".mimi", "example"]
+
+[tool.pytest.ini_options]
+testpaths = ["test/python"]
+python_files = ["test_*.py", "*_test.py"]
+addopts = "-q"

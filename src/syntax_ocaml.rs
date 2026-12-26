@@ -1,7 +1,9 @@
+/* file on the syntax of ocaml */
+
+use crate::ir::{Parsed, Rule};
 use anyhow::{anyhow, bail, Result};
 use std::collections::HashMap;
 use std::process::Command;
-use crate::ir::{Parsed, Rule};
 
 pub fn parse(content: &str) -> Result<Parsed> {
     let mut env: HashMap<String, Value> = HashMap::new();
@@ -9,17 +11,27 @@ pub fn parse(content: &str) -> Result<Parsed> {
 
     for (ln, logical_line) in join_continuations(content) {
         let logical = logical_line.trim().to_string();
-        if logical.is_empty() { continue; }
+        if logical.is_empty() {
+            continue;
+        }
 
         if let Some(rest) = logical.strip_prefix("let ") {
-            let (name, val) = rest.split_once('=')
+            let (name, val) = rest
+                .split_once('=')
                 .ok_or_else(|| anyhow!("line {}: let needs =", ln))?;
             let name = name.trim();
             let val = val.trim();
             if let Some((fname, params_str)) = name.split_once(' ') {
                 let params: Vec<String> = params_str.split_whitespace().map(String::from).collect();
                 let body = parse_expr(val, ln)?;
-                env.insert(fname.to_string(), Value::Func(Func { params, body, env: env.clone() }));
+                env.insert(
+                    fname.to_string(),
+                    Value::Func(Func {
+                        params,
+                        body,
+                        env: env.clone(),
+                    }),
+                );
             } else {
                 let v = eval(&parse_expr(val, ln)?, &mut env)?;
                 env.insert(name.to_string(), v);
@@ -27,7 +39,7 @@ pub fn parse(content: &str) -> Result<Parsed> {
             continue;
         }
 
-         if let Some(rest) = logical.strip_prefix("cost ") {
+        if let Some(rest) = logical.strip_prefix("cost ") {
             let parts: Vec<&str> = rest.split_whitespace().collect();
             if parts.len() >= 3 {
                 let tname = parts[0].trim_matches('"').to_string();
@@ -43,12 +55,18 @@ pub fn parse(content: &str) -> Result<Parsed> {
             let expr = parse_expr(expr_str, ln)?;
             let v = eval(&expr, &mut env)?;
             let recipes = value_to_recipes(&v)?;
-            let is_pattern = targets.iter().any(|t| t.contains('%'))
-                || deps.iter().any(|t| t.contains('%'));
-            if p.first_target.is_none() { p.first_target = targets.first().cloned(); }
+            let is_pattern =
+                targets.iter().any(|t| t.contains('%')) || deps.iter().any(|t| t.contains('%'));
+            if p.first_target.is_none() {
+                p.first_target = targets.first().cloned();
+            }
             p.rules.push(Rule {
-                targets, prereqs: deps, order_only: vec![],
-                recipes, is_pattern, line: ln,
+                targets,
+                prereqs: deps,
+                order_only: vec![],
+                recipes,
+                is_pattern,
+                line: ln,
             });
             continue;
         }
@@ -58,10 +76,16 @@ pub fn parse(content: &str) -> Result<Parsed> {
             let expr = parse_expr(expr_str, ln)?;
             let v = eval(&expr, &mut env)?;
             let recipes = value_to_recipes(&v)?;
-            for t in &targets { p.phony.insert(t.clone()); }
+            for t in &targets {
+                p.phony.insert(t.clone());
+            }
             p.rules.push(Rule {
-                targets, prereqs: vec![], order_only: vec![],
-                recipes, is_pattern: false, line: ln,
+                targets,
+                prereqs: vec![],
+                order_only: vec![],
+                recipes,
+                is_pattern: false,
+                line: ln,
             });
             continue;
         }
@@ -72,7 +96,9 @@ pub fn parse(content: &str) -> Result<Parsed> {
             let sub = parse(&c)?;
             p.rules.extend(sub.rules);
             p.phony.extend(sub.phony);
-            if p.first_target.is_none() { p.first_target = sub.first_target; }
+            if p.first_target.is_none() {
+                p.first_target = sub.first_target;
+            }
             continue;
         }
 
@@ -80,13 +106,15 @@ pub fn parse(content: &str) -> Result<Parsed> {
     }
 
     for (k, v) in env {
-        if let Value::Str(s) = v { p.vars.set_simple(&k, s); }
+        if let Value::Str(s) = v {
+            p.vars.set_simple(&k, s);
+        }
     }
     Ok(p)
 }
 
-/// Une líneas que continúan la anterior (líneas indentadas) en una sola
-/// línea lógica. También aplica `strip_comment`. Devuelve (línea_inicial, texto).
+/// Combines lines that continue the previous one (indented lines) into a single
+/// logical line. Also applies `strip_comment`. Returns (initial_line, text).
 fn join_continuations(content: &str) -> Vec<(usize, String)> {
     let mut out = Vec::new();
     let mut acc = String::new();
@@ -138,9 +166,9 @@ fn value_to_recipes(v: &Value) -> Result<Vec<String>> {
     }
 }
 
-// ------- header de regla: `"t" ["a";"b"] = expr` -------
 fn parse_rule_header(rest: &str, ln: usize) -> Result<(Vec<String>, Vec<String>, &str)> {
-    let (lhs, rhs) = rest.split_once('=')
+    let (lhs, rhs) = rest
+        .split_once('=')
         .ok_or_else(|| anyhow!("line {}: rule needs =", ln))?;
     let lhs = lhs.trim();
     let (targets, rest_after_target) = parse_list_or_str(lhs, ln)?;
@@ -163,13 +191,19 @@ fn parse_list_or_str(s: &str, ln: usize) -> Result<(Vec<String>, &str)> {
         let mut rest = &s[1..];
         loop {
             rest = rest.trim_start();
-            if rest.starts_with(']') { return Ok((out, &rest[1..])); }
+            if rest.starts_with(']') {
+                return Ok((out, &rest[1..]));
+            }
             if rest.starts_with('"') {
                 let (st, r) = parse_string(rest, ln)?;
                 out.push(st);
                 rest = r.trim_start();
-                if rest.starts_with(';') { rest = &rest[1..]; }
-            } else { bail!("line {}: expected string in list", ln); }
+                if rest.starts_with(';') {
+                    rest = &rest[1..];
+                }
+            } else {
+                bail!("line {}: expected string in list", ln);
+            }
         }
     } else {
         bail!("line {}: expected string or list", ln);
@@ -177,15 +211,25 @@ fn parse_list_or_str(s: &str, ln: usize) -> Result<(Vec<String>, &str)> {
 }
 
 fn parse_string(s: &str, ln: usize) -> Result<(String, &str)> {
-    if !s.starts_with('"') { bail!("line {}: expected string", ln); }
+    if !s.starts_with('"') {
+        bail!("line {}: expected string", ln);
+    }
     let mut out = String::new();
     let mut it = s[1..].char_indices();
     while let Some((i, c)) = it.next() {
         match c {
             '"' => return Ok((out, &s[i + 2..])),
             '\\' => {
-                let (_, n) = it.next().ok_or_else(|| anyhow!("line {}: bad escape", ln))?;
-                out.push(match n { 'n' => '\n', 't' => '\t', '\\' => '\\', '"' => '"', _ => n });
+                let (_, n) = it
+                    .next()
+                    .ok_or_else(|| anyhow!("line {}: bad escape", ln))?;
+                out.push(match n {
+                    'n' => '\n',
+                    't' => '\t',
+                    '\\' => '\\',
+                    '"' => '"',
+                    _ => n,
+                });
             }
             _ => out.push(c),
         }
@@ -193,7 +237,6 @@ fn parse_string(s: &str, ln: usize) -> Result<(String, &str)> {
     bail!("line {}: unterminated string", ln)
 }
 
-// ------- evaluador de expresiones -------
 #[derive(Debug, Clone)]
 enum Value {
     Str(String),
@@ -201,7 +244,11 @@ enum Value {
     Func(Func),
 }
 #[derive(Debug, Clone)]
-struct Func { params: Vec<String>, body: Expr, env: HashMap<String, Value> }
+struct Func {
+    params: Vec<String>,
+    body: Expr,
+    env: HashMap<String, Value>,
+}
 
 #[derive(Debug, Clone)]
 enum Expr {
@@ -214,7 +261,11 @@ enum Expr {
 }
 
 fn parse_expr(s: &str, ln: usize) -> Result<Expr> {
-    let mut p = P { s: s.trim(), pos: 0, ln };
+    let mut p = P {
+        s: s.trim(),
+        pos: 0,
+        ln,
+    };
     let e = p.expr()?;
     p.skip();
     if p.pos < p.s.len() {
@@ -223,18 +274,33 @@ fn parse_expr(s: &str, ln: usize) -> Result<Expr> {
     Ok(e)
 }
 
-struct P<'a> { s: &'a str, pos: usize, ln: usize }
+struct P<'a> {
+    s: &'a str,
+    pos: usize,
+    ln: usize,
+}
 impl<'a> P<'a> {
     fn skip(&mut self) {
         while self.pos < self.s.len() && self.s.as_bytes()[self.pos].is_ascii_whitespace() {
             self.pos += 1;
         }
     }
-    fn peek(&self) -> Option<char> { self.s[self.pos..].chars().next() }
-    fn bump(&mut self) -> Option<char> { let c = self.peek()?; self.pos += c.len_utf8(); Some(c) }
+    fn peek(&self) -> Option<char> {
+        self.s[self.pos..].chars().next()
+    }
+    fn bump(&mut self) -> Option<char> {
+        let c = self.peek()?;
+        self.pos += c.len_utf8();
+        Some(c)
+    }
     fn eat(&mut self, c: char) -> bool {
         self.skip();
-        if self.peek() == Some(c) { self.bump(); true } else { false }
+        if self.peek() == Some(c) {
+            self.bump();
+            true
+        } else {
+            false
+        }
     }
 
     fn expr(&mut self) -> Result<Expr> {
@@ -245,7 +311,9 @@ impl<'a> P<'a> {
                 self.bump();
                 let r = self.term()?;
                 e = Expr::Concat(Box::new(e), Box::new(r));
-            } else { break; }
+            } else {
+                break;
+            }
         }
         Ok(e)
     }
@@ -258,23 +326,37 @@ impl<'a> P<'a> {
                 self.pos = self.s.len() - rest.len();
                 Ok(Expr::Str(st))
             }
-            Some('(') => { self.bump(); let e = self.expr()?; self.eat(')'); Ok(e) }
+            Some('(') => {
+                self.bump();
+                let e = self.expr()?;
+                self.eat(')');
+                Ok(e)
+            }
             Some('[') => {
                 self.bump();
                 let mut items = Vec::new();
                 loop {
                     self.skip();
-                    if self.peek() == Some(']') { self.bump(); break; }
+                    if self.peek() == Some(']') {
+                        self.bump();
+                        break;
+                    }
                     items.push(self.expr()?);
                     self.skip();
-                    if self.peek() == Some(';') { self.bump(); }
+                    if self.peek() == Some(';') {
+                        self.bump();
+                    }
                 }
                 Ok(Expr::List(items))
             }
             Some(c) if c.is_alphabetic() || c == '_' => {
                 let start = self.pos;
                 while let Some(c) = self.peek() {
-                    if c.is_alphanumeric() || c == '_' { self.bump(); } else { break; }
+                    if c.is_alphanumeric() || c == '_' {
+                        self.bump();
+                    } else {
+                        break;
+                    }
                 }
                 let name = &self.s[start..self.pos];
                 self.skip();
@@ -289,11 +371,17 @@ impl<'a> P<'a> {
                     match self.peek() {
                         Some('"') | Some('(') | Some('[') => args.push(self.term()?),
                         Some(c) if c.is_alphabetic() || c == '_' => args.push(self.term()?),
-                        _ => { self.pos = save; break; }
+                        _ => {
+                            self.pos = save;
+                            break;
+                        }
                     }
                 }
-                if args.is_empty() { Ok(Expr::Ident(name.into())) }
-                else { Ok(Expr::Call(name.into(), args)) }
+                if args.is_empty() {
+                    Ok(Expr::Ident(name.into()))
+                } else {
+                    Ok(Expr::Call(name.into(), args))
+                }
             }
             x => bail!("line {}: unexpected {:?}", self.ln, x),
         }
@@ -303,7 +391,10 @@ impl<'a> P<'a> {
 fn eval(e: &Expr, env: &mut HashMap<String, Value>) -> Result<Value> {
     match e {
         Expr::Str(s) => Ok(Value::Str(s.clone())),
-        Expr::Ident(n) => env.get(n).cloned().ok_or_else(|| anyhow!("undefined: {}", n)),
+        Expr::Ident(n) => env
+            .get(n)
+            .cloned()
+            .ok_or_else(|| anyhow!("undefined: {}", n)),
         Expr::Concat(a, b) => {
             let (va, vb) = (eval(a, env)?, eval(b, env)?);
             match (va, vb) {
@@ -312,16 +403,28 @@ fn eval(e: &Expr, env: &mut HashMap<String, Value>) -> Result<Value> {
             }
         }
         Expr::Call(name, args) => {
-            let f = env.get(name).cloned().ok_or_else(|| anyhow!("undefined: {}", name))?;
+            let f = env
+                .get(name)
+                .cloned()
+                .ok_or_else(|| anyhow!("undefined: {}", name))?;
             let mut argv = Vec::new();
-            for a in args { argv.push(eval(a, env)?); }
+            for a in args {
+                argv.push(eval(a, env)?);
+            }
             match f {
                 Value::Func(fun) => {
                     if fun.params.len() != argv.len() {
-                        bail!("{} expects {} args, got {}", name, fun.params.len(), argv.len());
+                        bail!(
+                            "{} expects {} args, got {}",
+                            name,
+                            fun.params.len(),
+                            argv.len()
+                        );
                     }
                     let mut ce = fun.env.clone();
-                    for (p, v) in fun.params.iter().zip(argv) { ce.insert(p.clone(), v); }
+                    for (p, v) in fun.params.iter().zip(argv) {
+                        ce.insert(p.clone(), v);
+                    }
                     eval(&fun.body, &mut ce)
                 }
                 _ => bail!("{} is not a function", name),
@@ -329,7 +432,9 @@ fn eval(e: &Expr, env: &mut HashMap<String, Value>) -> Result<Value> {
         }
         Expr::List(xs) => {
             let mut out = Vec::new();
-            for x in xs { out.push(eval(x, env)?); }
+            for x in xs {
+                out.push(eval(x, env)?);
+            }
             Ok(Value::List(out))
         }
         Expr::Shell(cmd_expr) => {

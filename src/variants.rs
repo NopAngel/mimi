@@ -1,5 +1,5 @@
-use std::collections::HashMap;
 use crate::vars::Vars;
+use std::collections::HashMap;
 
 #[derive(Debug, Clone, Default)]
 pub struct Variants {
@@ -30,8 +30,14 @@ impl Variants {
     pub fn key(&self) -> String {
         let mut items: Vec<_> = self.map.iter().collect();
         items.sort();
-        items.iter().map(|(k, v)| format!("{}={}", k, v)).collect::<Vec<_>>().join(",")
+        items
+            .iter()
+            .map(|(k, v)| format!("{}={}", k, v))
+            .collect::<Vec<_>>()
+            .join(",")
     }
 
-    pub fn is_empty(&self) -> bool { self.map.is_empty() }
+    pub fn is_empty(&self) -> bool {
+        self.map.is_empty()
+    }
 }

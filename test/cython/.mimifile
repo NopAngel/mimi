@@ -1,0 +1,8 @@
+let pyincludes = shell("python3-config --includes")
+
+rule "hello.c" ["hello.pyx"] = "cython hello.pyx -o hello.c"
+
+rule "hello.so" ["hello.c"] =
+  "gcc -shared -fPIC " ^ pyincludes ^ " $< -o $@"
+
+phony "clean" = "rm -f hello.c hello.so"

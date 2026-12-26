@@ -18,7 +18,12 @@ pub fn doctor(parsed: &Parsed, targets: &[String], state: &State) -> Result<()> 
     let levels = topo_levels(&resolved)?;
     let ordered: Vec<String> = levels.into_iter().flatten().collect();
 
-    println!("{}mimi doctor{} — {} target(s)\n", BOLD, RESET, ordered.len());
+    println!(
+        "{}mimi doctor{} — {} target(s)\n",
+        BOLD,
+        RESET,
+        ordered.len()
+    );
 
     for target in &ordered {
         let r = resolved.get(target).unwrap();
@@ -29,18 +34,24 @@ pub fn doctor(parsed: &Parsed, targets: &[String], state: &State) -> Result<()> 
 
 fn print_target_status(r: &Resolved, state: &State) {
     if r.phony {
-        println!("  {}{}{} {}phony{} — always runs",
-            CYAN, r.target, RESET, DIM, RESET);
+        println!(
+            "  {}{}{} {}phony{} — always runs",
+            CYAN, r.target, RESET, DIM, RESET
+        );
         return;
     }
     if r.recipes.is_empty() {
-        println!("  {}{}{} {}source file — no recipes{}",
-            DIM, r.target, RESET, DIM, RESET);
+        println!(
+            "  {}{}{} {}source file — no recipes{}",
+            DIM, r.target, RESET, DIM, RESET
+        );
         return;
     }
     if !Path::new(&r.target).exists() {
-        println!("  {}{}{} {}{} MISSING{} — will build",
-            BOLD, r.target, RESET, RED, "→", RESET);
+        println!(
+            "  {}{}{} {}{} MISSING{} — will build",
+            BOLD, r.target, RESET, RED, "→", RESET
+        );
         return;
     }
 
@@ -49,26 +60,40 @@ fn print_target_status(r: &Resolved, state: &State) {
 
     match stored {
         None => {
-            println!("  {}{}{} {}{} NEW{} — never built",
-                BOLD, r.target, RESET, CYAN, "→", RESET);
+            println!(
+                "  {}{}{} {}{} NEW{} — never built",
+                BOLD, r.target, RESET, CYAN, "→", RESET
+            );
         }
         Some(prev) => {
             if prev.overall == expected.overall {
-                println!("  {}{}{} {}{} up-to-date{}",
-                    BOLD, r.target, RESET, GREEN, "→", RESET);
+                println!(
+                    "  {}{}{} {}{} up-to-date{}",
+                    BOLD, r.target, RESET, GREEN, "→", RESET
+                );
                 return;
             }
-            println!("  {}{}{} {}{} REBUILD{}",
-                BOLD, r.target, RESET, YELLOW, "→", RESET);
+            println!(
+                "  {}{}{} {}{} REBUILD{}",
+                BOLD, r.target, RESET, YELLOW, "→", RESET
+            );
 
             if prev.recipe_hash != expected.recipe_hash {
                 println!("      {}recipe changed{}", YELLOW, RESET);
                 if !prev.recipe_hash.is_empty() {
-                    println!("        {}old: {}…{}", DIM,
-                        &prev.recipe_hash[..prev.recipe_hash.len().min(12)], RESET);
+                    println!(
+                        "        {}old: {}…{}",
+                        DIM,
+                        &prev.recipe_hash[..prev.recipe_hash.len().min(12)],
+                        RESET
+                    );
                 }
-                println!("        {}new: {}…{}", DIM,
-                    &expected.recipe_hash[..expected.recipe_hash.len().min(12)], RESET);
+                println!(
+                    "        {}new: {}…{}",
+                    DIM,
+                    &expected.recipe_hash[..expected.recipe_hash.len().min(12)],
+                    RESET
+                );
             }
 
             for (k, v) in &expected.prereq_hashes {

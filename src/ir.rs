@@ -1,5 +1,5 @@
-use std::collections::{HashMap, HashSet};
 use crate::vars::Vars;
+use std::collections::{HashMap, HashSet};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum TargetVarOp {
@@ -25,6 +25,5 @@ pub struct Parsed {
     pub first_target: Option<String>,
     pub target_vars: HashMap<String, Vec<(String, TargetVarOp)>>,
     pub vpath_rules: Vec<(String, Vec<String>)>,
-    /// Optional cost metadata: target -> (time_secs, money)
     pub costs: HashMap<String, (f32, f32)>,
 }

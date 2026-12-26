@@ -1,0 +1,6 @@
+let cc = "gcc"
+let cflags = "-Wall -O2"
+
+rule "hello" ["hello.c"] = cc ^ " " ^ cflags ^ " -o $@ $^"
+
+phony "clean" = "rm -f hello"

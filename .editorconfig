@@ -1,0 +1,71 @@
+# Top-most EditorConfig file.
+# Applies to the entire mimi repository, including the example/ and test/
+# subdirectories, which contain code in several languages.
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# Rust (mimi itself)
+[*.rs]
+indent_size = 4
+
+# Python and Cython
+[*.{py,pyx,pxd,pyi}]
+indent_size = 4
+
+# C, C++, Objective-C
+[*.{c,h,cc,cpp,cxx,hpp,hh,m,mm}]
+indent_size = 4
+
+# Java
+[*.java]
+indent_size = 4
+
+# Assembly (NASM and GNU as)
+[*.{asm,nasm,s,S}]
+indent_size = 4
+
+# Shell scripts
+[*.{sh,bash,zsh}]
+indent_size = 2
+
+# TOML, YAML, JSON
+[*.{toml,yaml,yml,json}]
+indent_size = 2
+
+# Markdown
+[*.md]
+trim_trailing_whitespace = false
+
+[Makefile]
+indent_style = tab
+indent_size = 4
+
+[Makefile.*]
+indent_style = tab
+indent_size = 4
+
+[*.mk]
+indent_style = tab
+indent_size = 4
+
+# mimi syntax 
+[.mimifile]
+indent_style = space
+indent_size = 2
+
+[*.mimi]
+indent_style = space
+indent_size = 2
+
+# Rhai
+[*.rhai]
+indent_style = space
+indent_size = 4

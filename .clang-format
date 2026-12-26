@@ -1,0 +1,38 @@
+---
+# clang-format configuration for C, C++, and Objective-C sources.
+# Applies to the test/c, test/objc, and test/cython trees.  Rust sources
+# are not affected (clang-format ignores files with unknown extensions).
+
+Language: Cpp
+BasedOnStyle: LLVM
+
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 100
+
+BreakBeforeBraces: Attach
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+
+IndentCaseLabels: true
+IndentGotoLabels: false
+
+PointerAlignment: Right
+DerivePointerAlignment: false
+SpaceAfterCStyleCast: false
+
+AlignAfterOpenBracket: Align
+BinPackArguments: true
+BinPackParameters: true
+
+SortIncludes: CaseSensitive
+IncludeBlocks: Preserve
+
+ReflowComments: true
+SpacesBeforeTrailingComments: 2
+
+# Keep the first line of a function definition on the same line as its
+# return type; this matches the style used in the test sources.
+AlwaysBreakAfterReturnType: None

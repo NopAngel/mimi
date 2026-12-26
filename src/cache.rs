@@ -16,7 +16,9 @@ impl Cache {
                 d.to_path_buf()
             }
             None => {
-                if url.is_none() { return Ok(None); }
+                if url.is_none() {
+                    return Ok(None);
+                }
                 PathBuf::from(".mimi/cache")
             }
         };

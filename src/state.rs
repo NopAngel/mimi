@@ -7,10 +7,13 @@ const STATE_PATH: &str = ".mimi/state.json";
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct TargetState {
     pub overall: String,
-    #[serde(default)] pub recipe_hash: String,
-    #[serde(default)] pub prereq_hashes: HashMap<String, String>,
+    #[serde(default)]
+    pub recipe_hash: String,
+    #[serde(default)]
+    pub prereq_hashes: HashMap<String, String>,
     /// Content hash of the produced target file (for early-cutoff visibility).
-    #[serde(default)] pub output_hash: Option<String>,
+    #[serde(default)]
+    pub output_hash: Option<String>,
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -36,12 +39,15 @@ impl State {
             if let Ok(old) = serde_json::from_str::<OldState>(&text) {
                 let mut s = State::default();
                 for (k, v) in old.targets {
-                    s.targets.insert(k, TargetState {
-                        overall: v,
-                        recipe_hash: String::new(),
-                        prereq_hashes: HashMap::new(),
-                        output_hash: None,
-                    });
+                    s.targets.insert(
+                        k,
+                        TargetState {
+                            overall: v,
+                            recipe_hash: String::new(),
+                            prereq_hashes: HashMap::new(),
+                            output_hash: None,
+                        },
+                    );
                 }
                 return s;
             }

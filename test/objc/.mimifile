@@ -1,0 +1,3 @@
+rule "hello.o" ["hello.m"] = "clang -c $< -o $@"
+
+phony "clean" = "rm -f hello.o"

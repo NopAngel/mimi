@@ -1,0 +1,84 @@
+# clippy configuration for mimi.
+#
+# This file configures the lints that clippy applies when running
+# `cargo clippy`.  Most clippy lint levels are set in the source files with
+# `#[allow(...)]` or `#[warn(...)]` attributes or in Cargo.toml via the
+# `[lints]` table; the settings here adjust thresholds and behaviour.
+
+# --- Complexity thresholds -------------------------------------------------
+
+# The executor and parser modules contain a few functions with several
+# branches; the default threshold of 7 is too strict for this codebase.
+too-many-arguments-threshold = 8
+too-many-lines-threshold = 200
+cognitive-complexity-threshold = 30
+type-complexity-threshold = 250
+trivial-copy-size-limit = 32
+
+# --- Documentation ---------------------------------------------------------
+
+# The public API is small; doc comments are checked for the items that
+# third-party consumers might use.
+missing-docs-in-crate-items = false
+
+# --- Correctness and safety ------------------------------------------------
+
+# Allow `unsafe` blocks in the sandbox and namespace modules, which are the
+# only places that need them.  The `undocumented_unsafe_blocks` lint is
+# enabled, so every unsafe block must carry a `SAFETY:` comment.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+
+# --- Style -----------------------------------------------------------------
+
+# `mimi` uses the standard Rust naming conventions.  The following type
+# aliases and domain-specific names are allowed to deviate where it improves
+# readability.
+doc-valid-idents = [
+    "GitHub",
+    "Graphviz",
+    "POSIX",
+    "Rhai",
+    "TOML",
+    "VPATH",
+    "BLAKE3",
+    "OCaml",
+    "NixOS",
+]
+
+# The project uses the word "mimi" as a proper noun throughout comments and
+# documentation.
+literal-representation-threshold = 16
+upper-case-acronyms-aggressive = true
+
+# --- Disallowed names ------------------------------------------------------
+
+# No disallowed method or type names are configured.  If a symbol is
+# accidentally shadowed by a local variable, the shadow_unrelated and
+# shadow_same lints will catch it.
+
+# --- Lints enabled at the workspace level ----------------------------------
+#
+# The following list is recorded here for reference.  To enforce it, add
+# the corresponding entries to Cargo.toml under [lints.clippy].  It is
+# repeated here so that a reader of clippy.toml knows the full policy.
+#
+#   [lints.clippy]
+#   all = { level = "warn", priority = -1 }
+#   pedantic = { level = "warn", priority = -1 }
+#   nursery = { level = "warn", priority = -1 }
+#   cargo = { level = "warn", priority = -1 }
+#
+#   # Explicitly allowed lints, with the reason for allowing them:
+#   module_name_repetitions = "allow"        # e.g. executor::ExecutorOptions
+#   must_use_candidate = "allow"             # mimi is an application, not a library
+#   missing_errors_doc = "allow"             # errors are documented in the error type
+#   missing_panics_doc = "allow"             # panics only occur on programmer error
+#   cast_precision_loss = "allow"            # cost estimates use f32 for display only
+#   cast_possible_truncation = "allow"       # same
+#   cast_sign_loss = "allow"                 # same
+#   single_match_else = "allow"              # explicit match blocks improve readability
+#   similar_names = "allow"                  # parser has `targets` and `target_vars`
+#   too_many_lines = "allow"                 # the parser and executor are long by nature
+#   needless_pass_by_value = "allow"         # executors take owned values across threads

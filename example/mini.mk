@@ -1,1 +1,0 @@
-main.o: CFLAGS += -g
