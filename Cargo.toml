@@ -1,9 +1,15 @@
 [package]
-name = "mimi"
+name = "mimi-buildsys"
 version = "0.1.0"
 edition = "2021"
 description = "A modern build system alternative to Make"
 license = "MIT"
+repository = "https://github.com/NopAngel/mimi"
+homepage = "https://github.com/NopAngel/mimi"
+readme = "README"
+keywords = ["build", "make", "build-system", "makefile", "make-alternative"]
+categories = ["command-line-utilities", "development-tools::build-utils"]
+rust-version = "1.75"
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }
@@ -11,3 +17,11 @@ anyhow = "1"
 blake3 = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+toml = "0.8"
+glob = "0.3"
+notify = "6"
+rhai = "1"
+num_cpus = "1"
+ureq = "2"
+tower-lsp = "0.20"
+tokio = { version = "1", features = ["full"] }

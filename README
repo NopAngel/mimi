@@ -1,0 +1,12 @@
+Welcome to *mimi*!
+
+This is a highly optimized build system.
+  <for more information, please see the file docs/INFO.rst>
+
+Compiling:
+
+	To compile, use `cargo`:
+	run `cargo build --release` to compile the entire project (works on GNU/Linux and BSD)
+
+
+LICENSE: MIT

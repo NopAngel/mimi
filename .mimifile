@@ -1,14 +1,14 @@
-CC ?= gcc
-CFLAGS = -Wall -O2
+(* comentario *)
 
-SRC := example/main.c
+let cc = "gcc"
+let cflags = "-Wall -O2"
 
-main: example/main.o
-    $(CC) $(CFLAGS) -o $@ $^
+let compile src out =
+  cc ^ " " ^ cflags ^ " -c " ^ src ^ " -o " ^ out
 
-%.o: %.c
-    $(CC) $(CFLAGS) -c $< -o $@
+rule "%.o" ["%.c"] = compile "$<" "$@"
 
-.PHONY: clean
-clean:
-    -rm -f main *.o
+rule "main" ["main.o"; "util.o"] =
+  cc ^ " " ^ cflags ^ " -o $@ $^"
+
+phony "clean" = "rm -f main *.o"

@@ -1,1 +1,19 @@
+# Rust
 /target
+**/*.rs.bk
+Cargo.lock
+
+# mimi state
+.mimi/
+
+# Build artifacts
+*.o
+*.d
+*.a
+*.so
+example/app
+
+# Editors
+.vscode/
+.idea/
+*.swp
