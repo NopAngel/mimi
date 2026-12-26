@@ -1,0 +1,14 @@
+CC ?= gcc
+CFLAGS = -Wall -O2
+
+SRC := example/main.c
+
+main: example/main.o
+    $(CC) $(CFLAGS) -o $@ $^
+
+%.o: %.c
+    $(CC) $(CFLAGS) -c $< -o $@
+
+.PHONY: clean
+clean:
+    -rm -f main *.o
